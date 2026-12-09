@@ -3,6 +3,8 @@
 # Licensed under the CeCILL-v2 licence - see Licence_CeCILL_V2-en.txt
 # Author: Yannick Roehlly
 
+import numpy as np
+
 from astropy.io.votable.tree import VOTableFile, Resource, Table, Field, Info
 
 
@@ -68,9 +70,11 @@ def save_sed_to_vo(sed, filename, norm=1.):
             Field(votable, name="SFR", datatype="double", unit="Msun/yr",
                   ucd="phys.SFR")
         ])
-        sfh_table.create_arrays(len(sed.sfh[0]))
-        sfh_table.array["time"] = sed.sfh[0]
-        sfh_table.array["SFR"] = norm * sed.sfh[1]
+        # The SFH is the SFR on a regular 1 Myr grid
+        sfh = sed.sfh
+        sfh_table.create_arrays(len(sfh))
+        sfh_table.array["time"] = np.arange(len(sfh))
+        sfh_table.array["SFR"] = norm * sfh
 
     # SED information to keywords
     if sed.sfh is not None:
